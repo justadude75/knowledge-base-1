@@ -1,0 +1,55 @@
+# Vector Memory Infrastructure
+# Qdrant + MCP Server for semantic memory and RAG
+
+services:
+  # Qdrant Vector Database
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: claude-qdrant
+    ports:
+      - "6333:6333"   # REST API
+      - "6334:6334"   # gRPC
+    volumes:
+      - qdrant-storage:/qdrant/storage
+      - ./config/qdrant.yaml:/qdrant/config/production.yaml
+    environment:
+      - QDRANT__SERVICE__GRPC_PORT=6334
+      - QDRANT__LOG_LEVEL=INFO
+    restart: unless-stopped
+    networks:
+      - memory-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:6333/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Qdrant MCP Server (Official)
+  qdrant-mcp:
+    image: python:3.12-slim
+    container_name: claude-qdrant-mcp
+    working_dir: /app
+    command: >
+      sh -c "pip install mcp-server-qdrant &&
+             python -m mcp_server_qdrant"
+    environment:
+      - QDRANT_URL=http://qdrant:6333
+      - COLLECTION_NAME=claude-memory
+      - EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2
+      - EMBEDDING_PROVIDER=fastembed
+      - TOOL_STORE_DESCRIPTION=Store information in semantic memory. Use for decisions, code patterns, learnings, and context that should be remembered.
+      - TOOL_FIND_DESCRIPTION=Search semantic memory for relevant context. Query with natural language to find related information.
+    depends_on:
+      qdrant:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - memory-network
+
+volumes:
+  qdrant-storage:
+    driver: local
+
+networks:
+  memory-network:
+    driver: bridge

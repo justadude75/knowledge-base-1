@@ -1,0 +1,70 @@
+# MCP Server Catalog for Claude Agent Dev
+# Defines available sandbox execution environments
+
+servers:
+  # Python sandbox for data analysis and scripting
+  python-sandbox:
+    image: python:3.12-slim
+    description: "Isolated Python execution environment"
+    tools:
+      - execute_python
+      - install_package
+      - read_file
+      - write_file
+    security:
+      network: false
+      read_only_root: true
+      memory_limit: 512m
+      cpu_limit: 1
+      pids_limit: 50
+      timeout: 300
+
+  # Node.js sandbox for JavaScript/TypeScript execution
+  node-sandbox:
+    image: node:20-alpine
+    description: "Isolated Node.js execution environment"
+    tools:
+      - execute_node
+      - execute_typescript
+      - npm_install
+      - read_file
+      - write_file
+    security:
+      network: false
+      read_only_root: true
+      memory_limit: 512m
+      cpu_limit: 1
+      pids_limit: 50
+      timeout: 300
+
+  # Generic shell sandbox for system commands
+  shell-sandbox:
+    image: alpine:latest
+    description: "Minimal shell execution environment"
+    tools:
+      - execute_shell
+      - read_file
+      - write_file
+    security:
+      network: false
+      read_only_root: true
+      memory_limit: 256m
+      cpu_limit: 0.5
+      pids_limit: 20
+      timeout: 60
+
+  # Rust sandbox for compilation and execution
+  rust-sandbox:
+    image: rust:1.75-slim
+    description: "Isolated Rust compilation and execution"
+    tools:
+      - compile_rust
+      - execute_rust
+      - cargo_build
+    security:
+      network: false
+      read_only_root: true
+      memory_limit: 1g
+      cpu_limit: 2
+      pids_limit: 100
+      timeout: 600

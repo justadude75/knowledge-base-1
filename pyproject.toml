@@ -1,0 +1,73 @@
+[project]
+name = "knowledge-base"
+version = "0.1.0"
+description = "Orchestrator-agnostic knowledge system for scalable insights and pathfinding"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.0",
+    "click>=8.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+    "black>=23.0",
+    "ruff>=0.1.0",
+    "mypy>=1.0",
+]
+# Future phases
+vector = [
+    "lancedb>=0.3",
+    "sentence-transformers>=2.0",
+    "transformers>=4.30",
+    "torch>=2.0",
+]
+graph = [
+    "redis>=4.0",
+    "falkordb>=1.0",
+]
+ingestion = [
+    "gitpython",
+    "tree-sitter",
+    "pyyaml",
+    "requests",
+]
+mcp = [
+    "mcp>=0.1",
+]
+all = [
+    "knowledge-base[dev,vector,graph,ingestion,mcp]",
+]
+
+[project.scripts]
+kb = "src.cli:cli"
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]
+
+[tool.black]
+line-length = 88
+target-version = ["py311"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+select = ["E", "F", "I", "N", "W", "UP"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = "test_*.py"
+python_functions = "test_*"
+addopts = "-v --tb=short"

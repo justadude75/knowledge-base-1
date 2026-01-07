@@ -1,0 +1,148 @@
+{
+  "version": "1.0.0",
+  "last_updated": "2026-01-07T23:03:56.452Z",
+  "rules": [
+    {
+      "rule_id": "default_opus_synthesis",
+      "created_at": "2026-01-07T07:56:29.052Z",
+      "source": "system",
+      "description": "Use Opus for synthesis tasks",
+      "condition": {
+        "type": "keyword",
+        "keywords": [
+          "synthesize",
+          "synthesis",
+          "aggregate",
+          "combine",
+          "summarize"
+        ]
+      },
+      "action": {
+        "type": "model_override",
+        "model": "opus"
+      },
+      "priority": 10,
+      "enabled": true,
+      "applied_count": 2,
+      "success_rate": 1,
+      "last_applied": "2026-01-07T19:17:49.328Z"
+    },
+    {
+      "rule_id": "default_opus_architecture",
+      "created_at": "2026-01-07T07:56:29.052Z",
+      "source": "system",
+      "description": "Use Opus for architecture analysis",
+      "condition": {
+        "type": "keyword",
+        "keywords": [
+          "architecture",
+          "design",
+          "restructure",
+          "refactor major"
+        ]
+      },
+      "action": {
+        "type": "model_override",
+        "model": "opus"
+      },
+      "priority": 10,
+      "enabled": true,
+      "applied_count": 2,
+      "success_rate": 1,
+      "last_applied": "2026-01-07T22:17:39.117Z"
+    },
+    {
+      "rule_id": "default_opus_security",
+      "created_at": "2026-01-07T07:56:29.052Z",
+      "source": "system",
+      "description": "Use Opus for security audits",
+      "condition": {
+        "type": "domain",
+        "domain": "code-review"
+      },
+      "action": {
+        "type": "model_override",
+        "model": "opus"
+      },
+      "priority": 10,
+      "enabled": true,
+      "applied_count": 0,
+      "success_rate": 1
+    },
+    {
+      "rule_id": "default_haiku_exploration",
+      "created_at": "2026-01-07T07:56:29.052Z",
+      "source": "system",
+      "description": "Use Haiku for fast exploration",
+      "condition": {
+        "type": "composite",
+        "operator": "and",
+        "sub_conditions": [
+          {
+            "type": "domain",
+            "domain": "research"
+          },
+          {
+            "type": "complexity",
+            "complexity_range": {
+              "min": 0,
+              "max": 0.3
+            }
+          }
+        ]
+      },
+      "action": {
+        "type": "model_override",
+        "model": "haiku"
+      },
+      "priority": 5,
+      "enabled": true,
+      "applied_count": 0,
+      "success_rate": 1
+    },
+    {
+      "rule_id": "default_retry_opus",
+      "created_at": "2026-01-07T07:56:29.052Z",
+      "source": "system",
+      "description": "Retry failed tasks with Opus",
+      "condition": {
+        "type": "error_pattern",
+        "error_pattern": "failed|error|timeout"
+      },
+      "action": {
+        "type": "retry_with_model",
+        "model": "opus"
+      },
+      "priority": 15,
+      "enabled": true,
+      "applied_count": 0,
+      "success_rate": 1
+    },
+    {
+      "rule_id": "rule_mk4ehuvl_xtjb8m",
+      "created_at": "2026-01-07T19:17:49.329Z",
+      "source": "test",
+      "description": "Test rule",
+      "condition": {
+        "type": "keyword",
+        "keywords": [
+          "zzzuniquetestword"
+        ]
+      },
+      "action": {
+        "type": "model_override",
+        "model": "haiku"
+      },
+      "priority": 1,
+      "enabled": true,
+      "applied_count": 0,
+      "success_rate": 1
+    }
+  ],
+  "metrics": {
+    "total_modifications": 13,
+    "successful_modifications": 0,
+    "rules_created": 1,
+    "rules_disabled": 0
+  }
+}

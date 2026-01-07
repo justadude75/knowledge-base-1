@@ -1,0 +1,22 @@
+# Generated files
+hooks/node_modules/
+hooks/dist/
+
+# Runtime state (session-specific)
+orchestrator-state/sessions/
+orchestrator-state/checkpoints/
+orchestrator-state/metrics/history/
+orchestrator-state/browser/sessions/
+orchestrator-state/browser/auth/
+orchestrator-state/recovery/
+orchestrator-state/lifecycle/
+
+# Local settings override
+settings.local.json
+
+# Vector embeddings cache (can be regenerated)
+orchestrator-state/memory/vector-index.json
+orchestrator-state/memory/entries/
+
+# Webhook delivery logs
+orchestrator-state/webhooks/delivery/

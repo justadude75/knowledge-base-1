@@ -1,0 +1,558 @@
+{
+  "version": "1.0",
+  "description": "Skill activation rules for the meta-orchestrator system",
+  "skills": {
+    "swarm": {
+      "type": "command",
+      "enforcement": "invoke",
+      "priority": "critical",
+      "description": "Trigger automated multi-agent swarm execution",
+      "command": "/swarm",
+      "promptTriggers": {
+        "keywords": [
+          "/swarm",
+          "swarm",
+          "multi-agent",
+          "parallel agents",
+          "spawn workers"
+        ],
+        "intentPatterns": [
+          "/swarm.*",
+          "(run|start|execute).*?swarm",
+          "(parallel|concurrent).*?agent.*?execution"
+        ]
+      },
+      "executor": ".claude/hooks/dist/swarm-executor.js"
+    },
+    "meta-orchestrator": {
+      "type": "guardrail",
+      "enforcement": "suggest",
+      "priority": "critical",
+      "description": "Autonomous multi-domain orchestrating agent with hierarchical coordination",
+      "promptTriggers": {
+        "keywords": [
+          "orchestrate",
+          "coordinate",
+          "multi-step",
+          "complex task",
+          "parallel",
+          "swarm",
+          "agents",
+          "breakdown",
+          "decompose"
+        ],
+        "intentPatterns": [
+          "(orchestrate|coordinate|manage).*?(task|work|agent)",
+          "(complex|multi-step|large).*?(task|project|feature)",
+          "(parallel|concurrent).*?(work|execution|agents)",
+          "break.*?down.*?(into|task|step)",
+          "(spawn|create|launch).*?agent"
+        ]
+      },
+      "contextTriggers": {
+        "taskComplexity": "high",
+        "multiDomain": true,
+        "estimatedSteps": ">3"
+      },
+      "activationRequirements": {
+        "minConfidence": 0.6
+      },
+      "skipConditions": {
+        "envOverride": "DISABLE_META_ORCHESTRATOR",
+        "simpleTaskDetected": true
+      }
+    },
+    "domain-software-dev": {
+      "type": "domain",
+      "enforcement": "suggest",
+      "priority": "high",
+      "description": "Software development sub-orchestrator",
+      "promptTriggers": {
+        "keywords": [
+          "implement",
+          "build",
+          "create",
+          "fix",
+          "refactor",
+          "feature",
+          "function",
+          "class",
+          "module",
+          "component",
+          "code"
+        ],
+        "intentPatterns": [
+          "(implement|build|create|write).*?(feature|function|class|component)",
+          "(fix|debug|resolve).*?(bug|issue|error)",
+          "(refactor|improve|optimize).*?(code|function|module)"
+        ]
+      },
+      "fileTriggers": {
+        "pathPatterns": [
+          "**/*.ts",
+          "**/*.tsx",
+          "**/*.js",
+          "**/*.jsx",
+          "**/*.py",
+          "**/*.go",
+          "**/*.rs"
+        ],
+        "pathExclusions": [
+          "**/node_modules/**",
+          "**/dist/**",
+          "**/*.test.*",
+          "**/*.spec.*"
+        ]
+      }
+    },
+    "domain-research": {
+      "type": "domain",
+      "enforcement": "suggest",
+      "priority": "medium",
+      "description": "Research and exploration sub-orchestrator",
+      "promptTriggers": {
+        "keywords": [
+          "find",
+          "search",
+          "explore",
+          "understand",
+          "analyze",
+          "what is",
+          "how does",
+          "where is",
+          "explain",
+          "investigate"
+        ],
+        "intentPatterns": [
+          "(find|search|look for).*?(file|function|class|pattern)",
+          "(understand|explain|analyze).*?(code|architecture|pattern)",
+          "(how|what|where|why).*?(does|is|work)"
+        ]
+      }
+    },
+    "domain-testing": {
+      "type": "domain",
+      "enforcement": "suggest",
+      "priority": "high",
+      "description": "Testing sub-orchestrator",
+      "promptTriggers": {
+        "keywords": [
+          "test",
+          "verify",
+          "validate",
+          "coverage",
+          "spec",
+          "assertion",
+          "mock",
+          "e2e",
+          "integration",
+          "unit test"
+        ],
+        "intentPatterns": [
+          "(write|create|add).*?test",
+          "(verify|validate|check).*?(behavior|output|result)",
+          "(increase|improve).*?coverage"
+        ]
+      },
+      "fileTriggers": {
+        "pathPatterns": [
+          "**/*.test.ts",
+          "**/*.spec.ts",
+          "**/*.test.js",
+          "**/*.spec.js",
+          "**/test/**",
+          "**/tests/**",
+          "**/__tests__/**"
+        ]
+      }
+    },
+    "domain-documentation": {
+      "type": "domain",
+      "enforcement": "suggest",
+      "priority": "medium",
+      "description": "Documentation sub-orchestrator",
+      "promptTriggers": {
+        "keywords": [
+          "document",
+          "readme",
+          "explain",
+          "guide",
+          "comment",
+          "jsdoc",
+          "docstring",
+          "api docs"
+        ],
+        "intentPatterns": [
+          "(write|create|update).*?(doc|readme|guide)",
+          "(add|improve).*?(comment|documentation)",
+          "explain.*?(code|function|api)"
+        ]
+      },
+      "fileTriggers": {
+        "pathPatterns": [
+          "**/*.md",
+          "**/README*",
+          "**/docs/**"
+        ]
+      }
+    },
+    "domain-devops": {
+      "type": "domain",
+      "enforcement": "suggest",
+      "priority": "high",
+      "description": "DevOps and infrastructure sub-orchestrator",
+      "promptTriggers": {
+        "keywords": [
+          "deploy",
+          "build",
+          "ci",
+          "cd",
+          "docker",
+          "kubernetes",
+          "infra",
+          "pipeline",
+          "github actions",
+          "workflow"
+        ],
+        "intentPatterns": [
+          "(set up|configure|create).*?(ci|cd|pipeline|workflow)",
+          "(deploy|release|publish).*?(app|service|package)",
+          "(docker|container).*?(build|run|compose)"
+        ]
+      },
+      "fileTriggers": {
+        "pathPatterns": [
+          "**/Dockerfile*",
+          "**/docker-compose*.yml",
+          "**/.github/workflows/**",
+          "**/Jenkinsfile",
+          "**/*.tf"
+        ]
+      }
+    },
+    "domain-code-review": {
+      "type": "domain",
+      "enforcement": "suggest",
+      "priority": "high",
+      "description": "Code review and security audit sub-orchestrator",
+      "promptTriggers": {
+        "keywords": [
+          "review",
+          "security",
+          "audit",
+          "quality",
+          "vulnerability",
+          "best practice",
+          "code smell",
+          "pattern"
+        ],
+        "intentPatterns": [
+          "(review|audit|check).*?(code|security|quality)",
+          "(find|detect|identify).*?(vulnerability|issue|smell)",
+          "(improve|enforce).*?(quality|standard|practice)"
+        ]
+      }
+    },
+    "domain-data-analysis": {
+      "type": "domain",
+      "enforcement": "suggest",
+      "priority": "medium",
+      "description": "Data analysis and reporting sub-orchestrator",
+      "promptTriggers": {
+        "keywords": [
+          "data",
+          "analyze",
+          "report",
+          "visualize",
+          "metrics",
+          "statistics",
+          "aggregate",
+          "query",
+          "dashboard"
+        ],
+        "intentPatterns": [
+          "(analyze|process|transform).*?data",
+          "(create|generate|build).*?(report|visualization|dashboard)",
+          "(query|aggregate|summarize).*?(data|metrics)"
+        ]
+      }
+    },
+    "domain-project-mgmt": {
+      "type": "domain",
+      "enforcement": "suggest",
+      "priority": "low",
+      "description": "Project management and planning sub-orchestrator",
+      "promptTriggers": {
+        "keywords": [
+          "plan",
+          "estimate",
+          "track",
+          "organize",
+          "prioritize",
+          "roadmap",
+          "milestone",
+          "sprint"
+        ],
+        "intentPatterns": [
+          "(plan|organize|structure).*?(project|work|task)",
+          "(estimate|scope).*?(work|effort|time)",
+          "(create|define).*?(roadmap|milestone|sprint)"
+        ]
+      }
+    },
+    "agent-auto-error-resolver": {
+      "type": "agent",
+      "enforcement": "invoke",
+      "priority": "high",
+      "description": "Automatically fix TypeScript compilation errors",
+      "model": "sonnet",
+      "domain": "software-dev",
+      "promptTriggers": {
+        "keywords": [
+          "typescript error",
+          "compilation error",
+          "tsc error",
+          "type error",
+          "fix errors",
+          "build failed"
+        ],
+        "intentPatterns": [
+          "(fix|resolve|auto-fix).*?(typescript|tsc|compilation).*?error",
+          "(build|compile).*?(failed|error)",
+          "TS\\d{4}",
+          "type.*?not.*?assignable"
+        ]
+      },
+      "skill": ".claude/skills/agents/auto-error-resolver.md"
+    },
+    "agent-auth-route-debugger": {
+      "type": "agent",
+      "enforcement": "invoke",
+      "priority": "high",
+      "description": "Debug authentication issues with API routes",
+      "model": "sonnet",
+      "domain": "software-dev",
+      "promptTriggers": {
+        "keywords": [
+          "401",
+          "403",
+          "unauthorized",
+          "forbidden",
+          "auth error",
+          "authentication failing",
+          "token invalid"
+        ],
+        "intentPatterns": [
+          "(debug|fix|investigate).*?(auth|authentication).*?(error|issue|problem)",
+          "(401|403).*?(error|response)",
+          "(token|cookie|session).*?(invalid|expired|missing)"
+        ]
+      },
+      "skill": ".claude/skills/agents/auth-route-debugger.md"
+    },
+    "agent-auth-route-tester": {
+      "type": "agent",
+      "enforcement": "invoke",
+      "priority": "medium",
+      "description": "Test authenticated routes after implementation",
+      "model": "sonnet",
+      "domain": "testing",
+      "promptTriggers": {
+        "keywords": [
+          "test auth routes",
+          "verify authentication",
+          "test protected endpoints",
+          "auth testing"
+        ],
+        "intentPatterns": [
+          "(test|verify).*?(auth|authenticated).*?(route|endpoint)",
+          "(check|validate).*?(protected|secured).*?(api|endpoint)"
+        ]
+      },
+      "skill": ".claude/skills/agents/auth-route-tester.md"
+    },
+    "agent-code-architecture-reviewer": {
+      "type": "agent",
+      "enforcement": "invoke",
+      "priority": "high",
+      "description": "Review code architecture and design patterns",
+      "model": "opus",
+      "domain": "code-review",
+      "promptTriggers": {
+        "keywords": [
+          "architecture review",
+          "design review",
+          "code structure",
+          "pattern review",
+          "dependency analysis"
+        ],
+        "intentPatterns": [
+          "(review|analyze|audit).*?(architecture|design|structure)",
+          "(check|assess).*?(dependencies|coupling|cohesion)",
+          "(solid|patterns|principles).*?(review|check|audit)"
+        ]
+      },
+      "skill": ".claude/skills/agents/code-architecture-reviewer.md"
+    },
+    "agent-code-refactor-master": {
+      "type": "agent",
+      "enforcement": "invoke",
+      "priority": "high",
+      "description": "Plan and execute comprehensive refactoring",
+      "model": "opus",
+      "domain": "software-dev",
+      "promptTriggers": {
+        "keywords": [
+          "refactor",
+          "restructure",
+          "reorganize",
+          "extract component",
+          "split module"
+        ],
+        "intentPatterns": [
+          "(refactor|restructure|reorganize).*?(code|module|component)",
+          "(extract|split|separate).*?(class|function|component)",
+          "(improve|cleanup).*?(structure|organization)"
+        ]
+      },
+      "skill": ".claude/skills/agents/code-refactor-master.md"
+    },
+    "agent-documentation-architect": {
+      "type": "agent",
+      "enforcement": "invoke",
+      "priority": "medium",
+      "description": "Design and implement documentation systems",
+      "model": "sonnet",
+      "domain": "documentation",
+      "promptTriggers": {
+        "keywords": [
+          "documentation system",
+          "api docs",
+          "generate docs",
+          "doc architecture",
+          "technical writing"
+        ],
+        "intentPatterns": [
+          "(design|create|implement).*?(documentation|docs).*?(system|architecture)",
+          "(generate|auto-generate).*?(api|code).*?documentation",
+          "(improve|restructure).*?documentation"
+        ]
+      },
+      "skill": ".claude/skills/agents/documentation-architect.md"
+    },
+    "agent-frontend-error-fixer": {
+      "type": "agent",
+      "enforcement": "invoke",
+      "priority": "high",
+      "description": "Fix frontend and React component errors",
+      "model": "sonnet",
+      "domain": "software-dev",
+      "promptTriggers": {
+        "keywords": [
+          "react error",
+          "frontend error",
+          "component error",
+          "render error",
+          "hydration error",
+          "hook error"
+        ],
+        "intentPatterns": [
+          "(fix|resolve|debug).*?(react|frontend|component).*?error",
+          "(hydration|render|hook).*?(error|mismatch|issue)",
+          "useEffect.*?error",
+          "Cannot read.*?undefined"
+        ]
+      },
+      "skill": ".claude/skills/agents/frontend-error-fixer.md"
+    },
+    "agent-plan-reviewer": {
+      "type": "agent",
+      "enforcement": "invoke",
+      "priority": "medium",
+      "description": "Review and improve implementation plans",
+      "model": "opus",
+      "domain": "project-mgmt",
+      "promptTriggers": {
+        "keywords": [
+          "review plan",
+          "check plan",
+          "validate approach",
+          "plan feedback",
+          "implementation review"
+        ],
+        "intentPatterns": [
+          "(review|check|validate|assess).*?(plan|approach|strategy)",
+          "(feedback|critique).*?(implementation|design).*?plan",
+          "(improve|refine).*?plan"
+        ]
+      },
+      "skill": ".claude/skills/agents/plan-reviewer.md"
+    },
+    "agent-refactor-planner": {
+      "type": "agent",
+      "enforcement": "invoke",
+      "priority": "medium",
+      "description": "Plan safe refactoring operations",
+      "model": "sonnet",
+      "domain": "software-dev",
+      "promptTriggers": {
+        "keywords": [
+          "plan refactor",
+          "refactoring plan",
+          "migration plan",
+          "refactor strategy"
+        ],
+        "intentPatterns": [
+          "(plan|prepare|strategize).*?refactor",
+          "(create|design).*?refactoring.*?plan",
+          "(safe|incremental).*?refactor.*?(plan|approach)"
+        ]
+      },
+      "skill": ".claude/skills/agents/refactor-planner.md"
+    },
+    "agent-web-research-specialist": {
+      "type": "agent",
+      "enforcement": "invoke",
+      "priority": "medium",
+      "description": "Research technical issues across web sources",
+      "model": "sonnet",
+      "domain": "research",
+      "promptTriggers": {
+        "keywords": [
+          "research",
+          "look up",
+          "find solution",
+          "search online",
+          "best practices"
+        ],
+        "intentPatterns": [
+          "(research|investigate|look up).*?(error|issue|solution)",
+          "(find|search).*?(best practice|solution|approach)",
+          "(how to|what is).*?(in|with|using).*?(react|typescript|node)"
+        ]
+      },
+      "skill": ".claude/skills/agents/web-research-specialist.md"
+    },
+    "adaptive-domain": {
+      "type": "orchestrator",
+      "enforcement": "automatic",
+      "priority": "critical",
+      "description": "Unified adaptive domain routing with automatic model selection",
+      "executor": ".claude/hooks/dist/adaptive-router.js",
+      "skill": ".claude/skills/adaptive-domain/SKILL.md",
+      "settings": {
+        "synthesisModel": "opus",
+        "escalationModel": "opus",
+        "aggressiveCompression": true,
+        "useBlackboard": true
+      }
+    }
+  },
+  "globalSettings": {
+    "defaultEnforcement": "suggest",
+    "sessionTracking": true,
+    "avoidRepeatSuggestions": true,
+    "suggestionCooldownMinutes": 30,
+    "adaptiveDomain": true
+  }
+}

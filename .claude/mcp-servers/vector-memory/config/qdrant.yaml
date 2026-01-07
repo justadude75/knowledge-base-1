@@ -1,0 +1,41 @@
+# Qdrant Configuration for Claude Agent Dev
+# Optimized for semantic memory and RAG workloads
+
+log_level: INFO
+
+storage:
+  # Storage path inside container
+  storage_path: /qdrant/storage
+
+  # Snapshot settings
+  snapshots_path: /qdrant/snapshots
+
+  # Performance optimization
+  optimizers:
+    deleted_threshold: 0.2
+    vacuum_min_vector_number: 1000
+    default_segment_number: 2
+    max_segment_size_kb: 204800  # 200MB per segment
+    memmap_threshold_kb: 51200   # 50MB threshold for mmap
+    indexing_threshold_kb: 20480 # 20MB threshold for indexing
+    flush_interval_sec: 5
+    max_optimization_threads: 2
+
+  # HNSW index settings for fast search
+  hnsw_index:
+    m: 16                    # Connections per node
+    ef_construct: 100        # Build-time search width
+    full_scan_threshold: 10000
+
+service:
+  # REST API
+  http_port: 6333
+
+  # gRPC
+  grpc_port: 6334
+
+  # Enable CORS for local development
+  enable_cors: true
+
+# Telemetry (disable for privacy)
+telemetry_disabled: true

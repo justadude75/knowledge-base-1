@@ -1,0 +1,87 @@
+{
+  "version": "1.0.0",
+  "description": "MCP Server configurations for claude-agent-dev",
+  "servers": [
+    {
+      "name": "filesystem",
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "."],
+      "enabled": true,
+      "auto_start": false
+    },
+    {
+      "name": "memory",
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-memory"],
+      "enabled": true,
+      "auto_start": false
+    },
+    {
+      "name": "github",
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_TOKEN}"
+      },
+      "enabled": false,
+      "auto_start": false
+    },
+    {
+      "name": "brave-search",
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-brave-search"],
+      "env": {
+        "BRAVE_API_KEY": "${BRAVE_API_KEY}"
+      },
+      "enabled": false,
+      "auto_start": false
+    },
+    {
+      "name": "qdrant",
+      "type": "docker",
+      "docker": {
+        "image": "qdrant/qdrant:latest",
+        "ports": ["6333:6333", "6334:6334"],
+        "volumes": [".claude/mcp-state/qdrant:/qdrant/storage"],
+        "compose_file": ".claude/mcp-servers/vector-memory/compose.yaml"
+      },
+      "enabled": false,
+      "auto_start": false,
+      "health_check": {
+        "endpoint": "http://localhost:6333/health",
+        "interval_ms": 30000,
+        "timeout_ms": 5000
+      }
+    },
+    {
+      "name": "docker-sandbox",
+      "type": "docker",
+      "docker": {
+        "compose_file": ".claude/mcp-servers/docker-sandbox/compose.yaml"
+      },
+      "enabled": false,
+      "auto_start": false
+    },
+    {
+      "name": "playwright",
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@anthropic/mcp-server-playwright"],
+      "enabled": false,
+      "auto_start": false
+    }
+  ],
+  "token_tracking": {
+    "enabled": true,
+    "log_file": ".claude/mcp-state/token-usage.jsonl",
+    "pricing": {
+      "haiku": { "input": 0.00025, "output": 0.00125 },
+      "sonnet": { "input": 0.003, "output": 0.015 },
+      "opus": { "input": 0.015, "output": 0.075 }
+    }
+  }
+}

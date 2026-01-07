@@ -1,0 +1,54 @@
+# Docker MCP Gateway Configuration for Sandbox Execution
+# Provides isolated code execution environments for swarm workers
+
+services:
+  mcp-gateway:
+    image: docker/mcp-gateway:latest
+    container_name: claude-mcp-gateway
+    ports:
+      - "8811:8811"
+    command:
+      - --transport=sse
+      - --port=8811
+      - --verbose
+      - --log-calls
+      - --block-network
+      - --cpus=2
+      - --memory=4Gb
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./catalog.yaml:/mcp/catalog.yaml
+      - ./config.yaml:/mcp/config.yaml
+    environment:
+      - DOCKER_MCP_LOG_LEVEL=debug
+    restart: unless-stopped
+    networks:
+      - mcp-network
+
+  # Custom sandbox executor for code isolation
+  sandbox-executor:
+    build:
+      context: .
+      dockerfile: Dockerfile.sandbox
+    container_name: claude-sandbox-executor
+    ports:
+      - "8812:8812"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - sandbox-workspaces:/workspaces
+    environment:
+      - SANDBOX_MEMORY_LIMIT=512m
+      - SANDBOX_CPU_LIMIT=1
+      - SANDBOX_TIMEOUT=300
+      - SANDBOX_NETWORK_DISABLED=true
+    restart: unless-stopped
+    networks:
+      - mcp-network
+
+volumes:
+  sandbox-workspaces:
+    driver: local
+
+networks:
+  mcp-network:
+    driver: bridge

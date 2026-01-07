@@ -1,0 +1,59 @@
+# MCP Gateway Configuration
+# Security and operational settings for sandbox execution
+
+gateway:
+  name: "claude-sandbox-gateway"
+  version: "1.0.0"
+  description: "Secure sandbox execution for Claude Agent Dev swarm workers"
+
+security:
+  # Global security defaults
+  defaults:
+    network_disabled: true
+    read_only_rootfs: true
+    no_new_privileges: true
+    capabilities_drop:
+      - ALL
+    seccomp_profile: default
+
+  # Resource limits
+  resources:
+    memory_limit: "512m"
+    cpu_shares: 512
+    pids_limit: 50
+    timeout_seconds: 300
+
+  # Allowed file paths (mounted read-only)
+  allowed_paths:
+    - /workspace
+    - /tmp
+
+  # Blocked operations
+  blocked:
+    - mount
+    - ptrace
+    - raw_sockets
+
+logging:
+  level: info
+  format: json
+  include_timestamps: true
+  log_tool_calls: true
+  log_tool_results: true
+
+# Workspace management
+workspaces:
+  base_path: /workspaces
+  cleanup_on_exit: true
+  max_size_mb: 100
+  preserve_on_error: true
+
+# Container pool settings
+pool:
+  enabled: true
+  min_containers: 2
+  max_containers: 10
+  warmup_images:
+    - python:3.12-slim
+    - node:20-alpine
+  idle_timeout_seconds: 300

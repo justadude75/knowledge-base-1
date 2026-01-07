@@ -1,0 +1,200 @@
+{
+  "version": "1.0",
+  "description": "Claude Code settings for meta-orchestrator project",
+  "permissions": {
+    "allow": [
+      "Edit:*",
+      "Write:*",
+      "Read:*"
+    ],
+    "defaultMode": "acceptEdits"
+  },
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/dist/adaptive-router.js",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/dist/execution-tracker.js",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/dist/execution-tracker.js",
+            "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "node .claude/hooks/dist/capability-updater.js",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node .claude/hooks/dist/capability-optimizer.js",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "node .claude/hooks/dist/session-recovery.js",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "node .claude/hooks/dist/metrics-collector.js",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "node .claude/hooks/dist/external-notifier.js",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "node .claude/hooks/dist/observability-exporter.js",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  },
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "."]
+    },
+    "memory": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-memory"]
+    },
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_TOKEN}"
+      }
+    },
+    "brave-search": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-brave-search"],
+      "env": {
+        "BRAVE_API_KEY": "${BRAVE_API_KEY}"
+      }
+    },
+    "playwright": {
+      "command": "npx",
+      "args": ["-y", "@anthropic/mcp-server-playwright"]
+    }
+  },
+  "orchestrator": {
+    "enabled": true,
+    "swarm": {
+      "forceModel": null,
+      "synthesisModel": "opus",
+      "escalationModel": "opus",
+      "criticalPathModel": null,
+      "maxParallelWorkers": 5,
+      "aggressiveCompression": true,
+      "maxOutputChars": 150,
+      "useBlackboard": true
+    },
+    "checkpoints": {
+      "task_boundary": "complex_only",
+      "phase_transition": "always",
+      "destructive_action": "always",
+      "external_call": "first_time",
+      "cost_threshold": {
+        "enabled": true,
+        "token_limit": 100000,
+        "cost_limit_usd": 5.00
+      },
+      "confidence_threshold": {
+        "enabled": true,
+        "threshold": 0.5
+      }
+    },
+    "questioning": {
+      "min_confidence_for_auto": 0.8,
+      "ask_on_ambiguity": true,
+      "max_questions_per_task": 3
+    },
+    "evolution": {
+      "enabled": true,
+      "min_samples_for_pattern": 10,
+      "confidence_learning_rate": 0.1
+    },
+    "external": {
+      "enabled": true,
+      "apis": {},
+      "webhooks": {},
+      "notifications": {
+        "on_session_end": true,
+        "on_task_complete": false,
+        "on_error": true,
+        "on_pattern_detected": true
+      }
+    },
+    "persistence": {
+      "enabled": true,
+      "auto_recovery_points": true,
+      "recovery_point_interval_minutes": 15,
+      "max_recovery_points": 20,
+      "max_snapshots_per_agent": 10,
+      "cleanup_after_days": 7,
+      "compress_snapshots": true,
+      "agent_pools": {
+        "default": {
+          "min_agents": 0,
+          "max_agents": 5,
+          "scaling_policy": "manual"
+        }
+      }
+    },
+    "browser": {
+      "enabled": true,
+      "mode": "headless",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "timeout_ms": 30000,
+      "screenshots": {
+        "format": "png",
+        "full_page_default": true,
+        "capture_before_action": true,
+        "capture_after_action": true,
+        "retention": {
+          "max_sessions": 20,
+          "keep_error_screenshots_days": 30
+        }
+      },
+      "navigation": {
+        "max_steps_per_task": 50,
+        "wait_after_action_ms": 500,
+        "smart_wait": true,
+        "retry_on_failure": true,
+        "max_retries": 3
+      },
+      "authentication": {
+        "session_persistence": true
+      }
+    }
+  }
+}

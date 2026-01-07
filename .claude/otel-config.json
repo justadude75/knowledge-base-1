@@ -1,0 +1,16 @@
+{
+  "enabled": true,
+  "endpoint": "http://localhost:3000/api/public/otel/v1/traces",
+  "headers": {},
+  "serviceName": "meta-orchestrator",
+  "environment": "development",
+  "batchSize": 10,
+  "flushInterval": 5000,
+  "tracing": {
+    "swarm": true,
+    "blackboard": true,
+    "selfImprovement": true,
+    "routing": true,
+    "behaviorRules": true
+  }
+}
